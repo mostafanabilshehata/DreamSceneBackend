@@ -79,6 +79,20 @@ CREATE TABLE item_images (
     INDEX idx_item_id (item_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Homepage videos table
+CREATE TABLE videos (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description VARCHAR(2000),
+    video_url VARCHAR(1000) NOT NULL,
+    thumbnail_url VARCHAR(1000),
+    display_order INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_videos_order (display_order),
+    INDEX idx_videos_active (is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Partners table
 CREATE TABLE partners (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

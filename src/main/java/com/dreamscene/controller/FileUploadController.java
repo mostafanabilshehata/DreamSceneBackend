@@ -60,6 +60,43 @@ public class FileUploadController {
         }
     }
 
+    @PostMapping("/upload-video")
+    public ResponseEntity<ApiResponse<String>> uploadVideo(@RequestParam("file") MultipartFile file) {
+        try {
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("File is empty"));
+            }
+
+            String contentType = file.getContentType();
+            if (contentType == null || !contentType.startsWith("video/")) {
+                return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("Only video files are allowed"));
+            }
+
+            // Validate file size (100MB max)
+            if (file.getSize() > 100L * 1024 * 1024) {
+                return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("File size must be less than 100MB"));
+            }
+
+            Map uploadResult = cloudinary.uploader().upload(file.getBytes(),
+                ObjectUtils.asMap(
+                    "folder", "dreamscene/videos",
+                    "resource_type", "video"
+                ));
+
+            String videoUrl = (String) uploadResult.get("secure_url");
+
+            return ResponseEntity.ok(ApiResponse.success("Video uploaded successfully", videoUrl));
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.error("Failed to upload video: " + e.getMessage()));
+        }
+    }
+
     @DeleteMapping("/delete-image")
     public ResponseEntity<ApiResponse<Void>> deleteImage(@RequestParam("url") String imageUrl) {
         try {

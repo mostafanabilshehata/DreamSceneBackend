@@ -62,6 +62,7 @@ public class Product {
     private Subcategory subcategory;
     
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     private List<ProductImage> images;
     
     // Helper methods to get IDs for JSON serialization

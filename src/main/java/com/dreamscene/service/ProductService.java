@@ -4,6 +4,7 @@ import com.dreamscene.dto.request.ProductRequest;
 import com.dreamscene.entity.Category;
 import com.dreamscene.entity.Product;
 import com.dreamscene.entity.Product.Availability;
+import com.dreamscene.entity.ProductImage;
 import com.dreamscene.entity.Subcategory;
 import com.dreamscene.repository.CategoryRepository;
 import com.dreamscene.repository.ProductRepository;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -47,11 +49,11 @@ public class ProductService {
         product.setSalePrice(request.getSalePrice());
         product.setRentPrice(request.getRentPrice());
         product.setAvailability(request.getAvailability());
-        product.setImageCover(request.getImageCover());
         product.setRating(request.getRating() != null ? request.getRating() : 0.0);
         product.setStockQuantity(request.getStockQuantity() != null ? request.getStockQuantity() : 0);
         product.setCategory(category);
         product.setSubcategory(subcategory);
+        applyImages(product, request);
         
         return productRepository.save(product);
     }
@@ -69,13 +71,48 @@ public class ProductService {
         product.setSalePrice(request.getSalePrice());
         product.setRentPrice(request.getRentPrice());
         product.setAvailability(request.getAvailability());
-        product.setImageCover(request.getImageCover());
         product.setRating(request.getRating());
         product.setStockQuantity(request.getStockQuantity());
         product.setCategory(category);
         product.setSubcategory(subcategory);
+        applyImages(product, request);
         
         return productRepository.save(product);
+    }
+
+    private void applyImages(Product product, ProductRequest request) {
+        List<String> urls = new ArrayList<>();
+
+        String cover = request.getImageCover();
+        if (cover != null && !cover.isBlank()) {
+            urls.add(cover.trim());
+        }
+
+        if (request.getImages() != null) {
+            for (String imageUrl : request.getImages()) {
+                if (imageUrl == null || imageUrl.isBlank()) {
+                    continue;
+                }
+                String trimmed = imageUrl.trim();
+                if (!urls.contains(trimmed)) {
+                    urls.add(trimmed);
+                }
+            }
+        }
+
+        product.setImageCover(urls.isEmpty() ? null : urls.get(0));
+
+        if (product.getImages() == null) {
+            product.setImages(new ArrayList<>());
+        }
+        product.getImages().clear();
+
+        for (String url : urls) {
+            ProductImage image = new ProductImage();
+            image.setImageUrl(url);
+            image.setProduct(product);
+            product.getImages().add(image);
+        }
     }
     
     @Transactional

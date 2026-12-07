@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 public class ProductRequest {
@@ -26,7 +27,9 @@ public class ProductRequest {
     private Availability availability;
     
     private String imageCover;
-    
+
+    private List<String> images;
+
     private Double rating;
     
     private Integer stockQuantity;

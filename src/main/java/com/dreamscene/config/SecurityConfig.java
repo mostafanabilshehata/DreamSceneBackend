@@ -43,6 +43,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/categories/**").permitAll()
                         .requestMatchers("/api/products/**").permitAll()
                         .requestMatchers("/api/partners/**").permitAll()
+                        .requestMatchers("/api/videos/**").permitAll()
                         .requestMatchers("/api/orders").permitAll() // POST - create order
                         .requestMatchers("/api/orders/email/**").permitAll() // GET - track by email
                         .requestMatchers("/api/orders/phone/**").permitAll() // GET - track by phone
